@@ -127,3 +127,11 @@ app/src/test/  JVM unit tests (filter, course ids, dates, feed parser, sanitizer
 - No instrumented/UI tests, no CI, no proguard rules beyond the stub.
 - No migration plan beyond schema v1: add a Room `Migration` before changing any entity (destructive
   migration is off because saved items live in the database).
+
+## License
+
+The code in this repository is under the [MIT License](LICENSE).
+
+The app is built with [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor), which is licensed under
+GPL-3.0. The MIT license covers this project's own code only: a built APK contains NewPipeExtractor, so the APK as a
+whole is distributed under the terms of GPL-3.0. The source for each release is in this repository.
