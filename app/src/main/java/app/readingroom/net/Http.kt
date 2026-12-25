@@ -1,5 +1,6 @@
 package app.readingroom.net
 
+import app.readingroom.BuildConfig
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
@@ -8,6 +9,12 @@ import java.util.concurrent.TimeUnit
 /** One shared OkHttp stack for feeds, the reader and NewPipeExtractor. */
 object Http {
     const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+
+    /**
+     * Feeds are asked for under the app's own name: some sites refuse a client that claims to be a
+     * desktop browser but does not behave like one (Wait But Why answers 403 to [USER_AGENT]).
+     */
+    const val FEED_USER_AGENT = "ReadingRoom/${BuildConfig.VERSION_NAME} (Android feed reader; +https://github.com/Jitu31415/reading-room)"
 
     val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
@@ -40,7 +47,7 @@ object Http {
 
     /** GET returning the body bytes; non-2xx becomes an IOException so a dead source shows up in the sync log. */
     fun getBytes(url: String, headers: Map<String, String> = emptyMap(), http: OkHttpClient = client): Fetched {
-        val request = Request.Builder().url(upgrade(url)).header("User-Agent", USER_AGENT)
+        val request = Request.Builder().url(upgrade(url)).header("User-Agent", FEED_USER_AGENT)
             .apply { headers.forEach { (k, v) -> header(k, v) } }.build()
         http.newCall(request).execute().use { r ->
             if (!r.isSuccessful) throw IOException("HTTP ${r.code} from ${request.url.host}")

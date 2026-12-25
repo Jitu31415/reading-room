@@ -59,3 +59,5 @@ data class CourseRow(
 data class LessonRow(val position: Int, val videoId: String, val title: String)
 
 data class ExistingRow(val id: String, val missing: Boolean)
+
+data class TitleRow(val id: String, val title: String)

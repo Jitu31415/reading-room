@@ -54,6 +54,16 @@ object SourcesJson {
 
     fun parse(raw: String): Sources = json.decodeFromString(Sources.serializer(), raw)
 
+    /** Addresses that shipped before 1.6 but were web pages, not feeds, and the paper's real feed. */
+    private val MOVED = mapOf(
+        "https://www.thedailystar.net/frontpage/" to "https://www.thedailystar.net/news/rss.xml",
+        "https://www.tbsnews.net/" to "https://www.tbsnews.net/top-news/rss.xml",
+    )
+
+    /** Points untouched copies of those old addresses at the working feed; everything else stays as the user has it. */
+    fun repair(s: Sources): Sources =
+        if (s.news.none { it.url in MOVED }) s else s.copy(news = s.news.map { f -> MOVED[f.url]?.let { f.copy(url = it) } ?: f })
+
     /** null when the text is a usable sources file; otherwise a message for the editor. */
     fun validate(raw: String): String? {
         val s = try {
@@ -116,7 +126,10 @@ class SourcesRepository(private val context: Context) {
     private fun load(): Sources {
         val text = if (file.exists()) file.readText() else bundled().also { file.writeText(it) }
         return try {
-            SourcesJson.parse(text)
+            val saved = SourcesJson.parse(text)
+            SourcesJson.repair(saved).also {
+                if (it != saved) file.writeText(SourcesJson.json.encodeToString(Sources.serializer(), it))
+            }
         } catch (e: Exception) {
             SourcesJson.parse(bundled())
         }

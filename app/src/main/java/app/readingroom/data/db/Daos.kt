@@ -71,6 +71,13 @@ interface RssDao {
     @Query("UPDATE rss_items SET summary = :summary WHERE item_id = :id AND summary IS NULL")
     suspend fun fillSummary(id: String, summary: String)
 
+    /** Titles that may still hold HTML from versions before 1.6. */
+    @Query("SELECT item_id AS id, title FROM rss_items WHERE title LIKE '%<%>%' OR title LIKE '%&%;%'")
+    suspend fun titlesWithMarkup(): List<TitleRow>
+
+    @Query("UPDATE rss_items SET title = :title WHERE item_id = :id")
+    suspend fun setTitle(id: String, title: String)
+
     @Query("UPDATE rss_items SET is_saved = 1 - is_saved WHERE item_id = :id")
     suspend fun toggleSave(id: String)
 

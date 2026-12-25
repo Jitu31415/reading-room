@@ -28,6 +28,21 @@ class SourcesAndTextTest {
         assertEquals("example.com", SourcesJson.normalizeSubstack("https://www.example.com/"))
     }
 
+    @Test fun oldNewspaperAddressesAreRepaired() {
+        val s = SourcesJson.parse("""{"news":[{"name":"Daily_Star","url":"https://www.thedailystar.net/frontpage/","tab":"bd"},
+            {"name":"Mine","url":"https://example.com/feed"}],"blogs":[{"name":"B","url":"https://b.example/feed"}]}""")
+        val fixed = SourcesJson.repair(s)
+        assertEquals("https://www.thedailystar.net/news/rss.xml", fixed.news[0].url)
+        assertEquals("Daily_Star" to "bd", fixed.news[0].name to fixed.news[0].tab)
+        assertEquals(s.news[1], fixed.news[1])
+        assertEquals(s.blogs, fixed.blogs)
+        assertEquals(fixed, SourcesJson.repair(fixed))
+    }
+
+    @Test fun bundledSourcesAreValid() {
+        assertNull(SourcesJson.validate(java.io.File("src/main/assets/sources.json").readText()))
+    }
+
     @Test fun emptyObjectIsFine() = assertNull(SourcesJson.validate("{}"))
 
     @Test fun problemsAreReported() {

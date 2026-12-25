@@ -46,30 +46,31 @@
     "henrikkarlsson.xyz"
   ],
   "news": [
-    { "name": "Daily_Star", "url": "https://www.thedailystar.net/frontpage/" },
+    { "name": "The Daily Star", "url": "https://www.thedailystar.net/news/rss.xml" },
     { "name": "Prothom Alo", "url": "https://en.prothomalo.com/feed/" },
-    { "name": "The Business Standard", "url": "https://www.tbsnews.net/" },
+    { "name": "The Business Standard", "url": "https://www.tbsnews.net/top-news/rss.xml" },
+    { "name": "Dhaka Tribune", "url": "https://www.dhakatribune.com/feed/" },
     { "name": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml", "tab": "international" }
   ],
   "papers": [
     { "name": "arXiv — Fluid Dynamics", "url": "http://export.arxiv.org/rss/physics.flu-dyn" },
     { "name": "Nature — Earth Sciences", "url": "https://www.nature.com/subjects/earth-sciences/nature.rss" },
-    { "name": "Water Resources Research", "url": "https://agupubs.onlinelibrary.wiley.com/feed/19447973/most-recent" },
+    { "name": "PLOS Water", "url": "https://journals.plos.org/water/feed/atom" },
     { "name": "Journal of Hydrology", "url": "https://rss.sciencedirect.com/publication/science/00221694" },
     { "name": "Advances in Water Resources", "url": "https://rss.sciencedirect.com/publication/science/03091708" },
-    { "name": "Journal of Water Resources Planning & Management", "url": "https://ascelibrary.org/action/showFeed?type=etoc&feed=rss&jc=jwrmd5" },
-    { "name": "Earth Surface Processes and Landforms", "url": "https://onlinelibrary.wiley.com/feed/10969837/most-recent" },
+    { "name": "Journal of Hydrology: Regional Studies", "url": "https://rss.sciencedirect.com/publication/science/22145818" },
+    { "name": "Earth Surface Dynamics", "url": "https://esurf.copernicus.org/xml/rss2_0.xml" },
     { "name": "Hydrology & Earth System Sciences", "url": "https://hess.copernicus.org/xml/rss2_0.xml" }
   ],
   "blogs": [
     { "name": "Gowers's Weblog (Timothy Gowers)", "url": "https://gowers.wordpress.com/feed/" },
     { "name": "Dan Luu", "url": "https://danluu.com/atom.xml" },
     { "name": "Simon Willison's Weblog", "url": "https://simonwillison.net/atom/entries/" },
-    { "name": "Gwern Branwen", "url": "https://gwern.net/atom.xml" },
+    { "name": "Quanta Magazine", "url": "https://www.quantamagazine.org/feed/" },
     { "name": "Stephen Wolfram Writings", "url": "https://writings.stephenwolfram.com/feed/" },
     { "name": "Derek Sivers", "url": "https://sive.rs/feed.xml" },
     { "name": "Idle Words (Maciej Cegłowski)", "url": "https://idlewords.com/index.xml" },
-    { "name": "Ribbonfarm (Venkatesh Rao)", "url": "https://ribbonfarm.com/feed/" },
+    { "name": "Contraptions (Venkatesh Rao)", "url": "https://contraptions.venkateshrao.com/feed" },
     { "name": "The Marginalian", "url": "https://www.themarginalian.org/feed/" },
     { "name": "Aeon", "url": "https://aeon.co/feed.rss" },
     { "name": "Psyche", "url": "https://psyche.co/feed" },

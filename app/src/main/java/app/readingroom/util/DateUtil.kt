@@ -17,11 +17,12 @@ import java.util.TimeZone
  * ordering and retention are plain number comparisons (the web app's normalize_date()).
  */
 object DateUtil {
+    /** "yy" reads both "2026" and "26" as 2026; "yyyy" would take "26" for the year 26. */
     private val FALLBACK_PATTERNS = listOf(
-        "EEE, dd MMM yyyy HH:mm:ss zzz",
-        "EEE, d MMM yyyy HH:mm:ss Z",
-        "dd MMM yyyy HH:mm:ss zzz",
-        "EEE, dd MMM yyyy HH:mm zzz",
+        "EEE, dd MMM yy HH:mm:ss zzz",
+        "EEE, d MMM yy HH:mm:ss Z",
+        "dd MMM yy HH:mm:ss zzz",
+        "EEE, dd MMM yy HH:mm zzz",
         "yyyy-MM-dd HH:mm:ss",
     )
 
@@ -31,7 +32,11 @@ object DateUtil {
         if (s.isEmpty()) return null
         runCatching { return OffsetDateTime.parse(s).toInstant().toEpochMilli() }
         runCatching { return Instant.parse(s).toEpochMilli() }
-        runCatching { return ZonedDateTime.parse(s, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() }
+        runCatching {
+            val z = ZonedDateTime.parse(s, DateTimeFormatter.RFC_1123_DATE_TIME)
+            // The Daily Star writes "26 Dec 26", which this parser takes for the year 26.
+            return (if (z.year < 100) z.plusYears(2000) else z).toInstant().toEpochMilli()
+        }
         for (pattern in FALLBACK_PATTERNS) {
             runCatching {
                 val f = SimpleDateFormat(pattern, Locale.US)

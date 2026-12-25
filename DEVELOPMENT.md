@@ -97,8 +97,12 @@ The embed WebView is the only one in the app with JavaScript enabled and it refu
 
 ## Default sources worth a look
 
-- The **Daily Star** and **TBS** entries are website front pages, not feed URLs, so they will fail with
-  "not an RSS/Atom feed". Replace them with real feed addresses.
+- Checked on 26 December 2026. Wiley (*Water Resources Research*, *Earth Surface Processes and Landforms*) and ASCE
+  (*Journal of Water Resources Planning & Management*) refuse automated requests, so open journals took their place.
+- Phones that installed before 1.6 keep their own list; only the two newspaper addresses that were web pages are
+  repaired (`SourcesJson.repair`). Sources → JSON → Reset brings in the new list.
+- New Age and bdnews24 offered no feed at the addresses tried. The Financial Express feed works but is abandoned: a few
+  undated old stories, which the app would show as new.
 - `henrikkarlsson.xyz` is in the Substack list but looks like a domain. It is handled as a custom domain,
   but if it is really the Substack slug (`henrikkarlsson`), change it.
 

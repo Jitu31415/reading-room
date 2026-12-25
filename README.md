@@ -6,10 +6,10 @@
 
 **Everything you follow, in one quiet app.**
 
-Papers, blogs, news, Substack and YouTube, gathered on your Android phone.<br>
+Made for students: papers, blogs, newspapers, Substack and YouTube lectures, together on your Android phone.<br>
 No account, no ads, no tracking. Free and open source.
 
-[**Download for Android**](https://github.com/Jitu31415/reading-room/releases/latest/download/ReadingRoom.apk) &nbsp;·&nbsp; [Website](https://jitu31415.github.io/reading-room/) &nbsp;·&nbsp; [What's new](https://github.com/Jitu31415/reading-room/releases/latest)
+[**Download for Android**](https://github.com/Jitu31415/reading-room/releases/latest/download/ReadingRoom.apk) &nbsp;·&nbsp; [Website](https://jitu31415.github.io/reading-room/) &nbsp;·&nbsp; [How it compares](https://jitu31415.github.io/reading-room/#compare) &nbsp;·&nbsp; [What's new](https://github.com/Jitu31415/reading-room/releases/latest)
 
 <img src="docs/img/home.webp" width="24%" alt="Home screen with unread counts for News, Library, Substack and YouTube"> <img src="docs/img/library.webp" width="24%" alt="Library screen listing new blog posts"> <img src="docs/img/youtube.webp" width="24%" alt="YouTube screen listing the newest educational videos"> <img src="docs/img/dark.webp" width="24%" alt="Library in the dark theme">
 
@@ -18,10 +18,11 @@ No account, no ads, no tracking. Free and open source.
 ## One place for all of it
 
 - **Read without the clutter.** Open an article as clean text, in light, sepia or dark, at the size you like.
-- **Keep up with research.** New papers from arXiv, Nature and hydrology journals sit beside the blogs you love.
+- **Keep up with research.** New papers from arXiv, Nature and open water-science journals sit beside the blogs you love.
 - **Watch what's worth watching.** Your chosen YouTube channels, newest first, with Shorts filtered out.
 - **Listen with the screen off.** Turn on audio only, and lectures and podcasts keep playing in the background.
 - **Turn playlists into courses.** Add a YouTube playlist, work through its lessons, and see how far you've come.
+- **Stay focused.** No notifications about new posts. They wait until you open the app.
 - **Find it again.** Save anything, search your whole library, and look back through your watch history.
 
 ## Yours, on your phone

@@ -10,6 +10,7 @@ import app.readingroom.data.prefs.AppPrefs
 import app.readingroom.data.sources.Feed
 import app.readingroom.data.sources.SourcesRepository
 import app.readingroom.reader.ReaderAllowlist
+import app.readingroom.util.TitleText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -73,6 +74,7 @@ class IngestRunner(
 
     private suspend fun runLocked(): CycleSummary {
         val summary = CycleSummary()
+        cleanStoredTitles()
         val src = sources.current
         val ytKnown = (db.youtube().knownIds() + db.youtube().skippedIds()).toSet()
         val subKnown = db.substack().knownIds().toSet()
@@ -131,6 +133,14 @@ class IngestRunner(
         prefs.lastSyncSummary = summary.headline()
         prefs.lastSyncErrors = summary.errors.joinToString("\n")
         return summary
+    }
+
+    /** Known items are never fetched again, so titles stored with HTML in them are fixed in place. */
+    private suspend fun cleanStoredTitles() {
+        for (row in db.rss().titlesWithMarkup()) {
+            val clean = TitleText.clean(row.title)
+            if (clean.isNotEmpty() && clean != row.title) db.rss().setTitle(row.id, clean)
+        }
     }
 
     private suspend fun store(job: Job, payload: Payload, summary: CycleSummary) {

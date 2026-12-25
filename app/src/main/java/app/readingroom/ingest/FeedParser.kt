@@ -1,6 +1,7 @@
 package app.readingroom.ingest
 
 import app.readingroom.util.DateUtil
+import app.readingroom.util.TitleText
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.parser.Parser
@@ -41,7 +42,7 @@ object FeedParser {
         val summary = kid(e, "description", "summary")?.let(::text).orEmpty()
         return FeedEntry(
             id = id,
-            title = kid(e, "title")?.let { it.text().trim() }.orEmpty(),
+            title = kid(e, "title")?.let { TitleText.clean(text(it)) }.orEmpty(),
             link = link,
             publishedMs = DateUtil.parse(dateText),
             html = if (content.length >= summary.length) content else summary,

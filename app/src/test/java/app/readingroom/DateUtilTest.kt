@@ -16,6 +16,12 @@ class DateUtilTest {
         assertEquals(1754438400000L, DateUtil.parse("2025-08-06"))
     }
 
+    @Test fun parsesNewspaperVariants() {
+        val dec25 = 1798221759000L // 2026-12-25T18:02:39Z
+        assertEquals(dec25, DateUtil.parse("Sat, 26 Dec 26 00:02:39 +0600")) // The Daily Star
+        assertEquals(dec25 - 39_000, DateUtil.parse("Sat, 26 Dec 2026 00:02 +0600")) // The Business Standard
+    }
+
     @Test fun garbageIsNull() {
         assertNull(DateUtil.parse("not a date"))
         assertNull(DateUtil.parse("  "))
