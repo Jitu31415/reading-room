@@ -23,6 +23,16 @@ object Http {
         .build()
 
     /**
+     * For video and audio: no limit on a whole transfer, because the player reads only as fast as it plays,
+     * and more patience than [client], because on a slow connection a late answer still beats giving up.
+     */
+    val streaming: OkHttpClient = client.newBuilder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(0, TimeUnit.SECONDS)
+        .build()
+
+    /**
      * Feeds are fetched over HTTPS only (the manifest forbids cleartext). A feed written as
      * http:// is upgraded; if its host has no HTTPS the fetch fails with a clear error.
      */

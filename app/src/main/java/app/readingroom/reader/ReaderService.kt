@@ -1,6 +1,7 @@
 package app.readingroom.reader
 
 import app.readingroom.data.prefs.AppPrefs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -13,14 +14,29 @@ sealed interface ReaderResult {
 
 class ReaderService(private val allowlist: ReaderAllowlist, private val prefs: AppPrefs) {
 
+    private val pages = PageCache { ReaderFetch.fetch(it, allowlist.allowed()) }
+
+    /** Starts downloading [url] before the reader is opened, if the reader may open it at all. */
+    fun prefetch(url: String) {
+        val u = url.trim()
+        if (u.length <= ReaderFetch.MAX_URL_LEN && canOpen(u) != null) pages.start(u)
+    }
+
     suspend fun read(url: String, full: Boolean): ReaderResult = withContext(Dispatchers.IO) {
         val u = url.trim()
         if (u.isEmpty() || u.length > ReaderFetch.MAX_URL_LEN) return@withContext ReaderResult.Failed("That address is not valid.")
         try {
             val allowed = allowlist.allowed()
-            val (finalUrl, data) = ReaderFetch.fetch(u, allowed)
+            val (finalUrl, data) = pages.get(u)
+            // A remembered page was checked when it was downloaded; its source may have been removed since.
+            for (link in listOf(u, finalUrl)) {
+                val host = link.toHttpUrlOrNull()?.host ?: throw ReaderError(400, "That address is not valid.")
+                if (!ReaderHosts.hostAllowed(host, allowed)) throw ReaderError(403, "$host is not one of your sources.")
+            }
             val article = ReaderExtract.extract(data, finalUrl, allowed, full, Trim.of(prefs.readerTrim.value))
             ReaderResult.Ok(article, finalUrl, full)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: ReaderError) {
             ReaderResult.Failed(e.message)
         } catch (e: Exception) {

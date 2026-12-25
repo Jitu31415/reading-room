@@ -61,8 +61,10 @@ import app.readingroom.ui.components.openExternally
 import app.readingroom.ui.theme.LocalContainer
 import app.readingroom.ui.theme.rememberTokens
 import app.readingroom.util.DateUtil
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val PAGE = 30
 
@@ -248,6 +250,8 @@ fun ItemScreen(nav: NavHostController, id: String) {
     val loaded by remember(id) { c.reading.rssItem(id).map { Loaded(it) } }.collectAsState(null)
     LaunchedEffect(id) { c.reading.markOpened(KIND_RSS, id) }
     val item = loaded?.value
+    // The full article is the usual next tap, so its page is fetched while the summary is being read.
+    LaunchedEffect(item?.url) { item?.url?.let { withContext(Dispatchers.IO) { c.reader.prefetch(it) } } }
 
     DetailScaffold(
         title = item?.sourceName ?: "",

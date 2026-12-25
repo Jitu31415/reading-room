@@ -8,7 +8,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
@@ -155,14 +155,16 @@ class PlaybackManager(
     }
 
     private fun buildSource(videoId: String, title: String, s: StreamData): MediaSource? {
-        val http = DefaultHttpDataSource.Factory().setUserAgent(Http.USER_AGENT).setAllowCrossProtocolRedirects(true)
+        // The same network stack that looked the stream up: YouTube ties stream links to the address that asked for them.
+        val http = OkHttpDataSource.Factory(Http.streaming).setUserAgent(Http.USER_AGENT)
+        val chunked = ChunkedDataSource.Factory(http)
         val meta = MediaMetadata.Builder()
             .setTitle(title)
             .setArtist(s.uploader)
             .setArtworkUri(android.net.Uri.parse("https://i.ytimg.com/vi/$videoId/hqdefault.jpg"))
             .build()
         fun item(url: String) = MediaItem.Builder().setUri(url).setMediaId(videoId).setMediaMetadata(meta).build()
-        fun progressive(url: String) = ProgressiveMediaSource.Factory(http).createMediaSource(item(url))
+        fun progressive(url: String) = ProgressiveMediaSource.Factory(chunked).createMediaSource(item(url))
 
         return when {
             s.hlsUrl != null && (s.isLive || (s.videoUrl == null && s.muxedUrl == null)) ->

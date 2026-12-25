@@ -52,6 +52,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
+import app.readingroom.BuildConfig
 import app.readingroom.ui.theme.LocalContainer
 import app.readingroom.youtube.CourseIds
 import kotlinx.coroutines.delay
@@ -202,6 +203,15 @@ private fun Chip(text: String, onClick: () -> Unit) {
     )
 }
 
+/**
+ * Asks the window for a layout pass once this view has been given its size. The surface a video is drawn on is only
+ * created during such a pass, and Compose does not start one when it places a view on a screen that is already
+ * showing: the sound then plays over a black box until the screen is touched.
+ */
+private fun View.redrawWhenPlaced() = addOnLayoutChangeListener { v, l, t, r, b, oldL, oldT, oldR, oldB ->
+    if (l != oldL || t != oldT || r != oldR || b != oldB) v.post { v.rootView.requestLayout() }
+}
+
 @Composable
 private fun NativePlayer(modifier: Modifier, onControlsVisible: (Boolean) -> Unit) {
     val pm = LocalContainer.current.playback
@@ -214,6 +224,7 @@ private fun NativePlayer(modifier: Modifier, onControlsVisible: (Boolean) -> Uni
                 player = pm.player
                 useController = true
                 setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v -> onVisible(v == View.VISIBLE) })
+                redrawWhenPlaced()
             }
         },
         onRelease = { it.player = null }, // the player outlives this view (background playback)
@@ -234,11 +245,22 @@ fun EmbedPlayer(videoId: String, modifier: Modifier = Modifier, onProgress: (Flo
     }
     val progress by rememberUpdatedState(onProgress)
     val ended by rememberUpdatedState(onEnded)
+    val context = LocalContext.current
+    var failed by remember(videoId) { mutableStateOf<Int?>(null) }
+    failed?.let { code ->
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text("YouTube won't play this video here (error $code).", color = Color.White, style = MaterialTheme.typography.labelMedium)
+            TextButton(onClick = { openExternally(context, "https://www.youtube.com/watch?v=$videoId") }) { Text("Open in YouTube", color = Color.White) }
+        }
+        return
+    }
     AndroidView(
         modifier = modifier,
         factory = { ctx ->
             val main = Handler(Looper.getMainLooper())
             WebView(ctx).apply {
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                redrawWhenPlaced()
                 setBackgroundColor(android.graphics.Color.BLACK)
                 settings.javaScriptEnabled = true
                 settings.mediaPlaybackRequiresUserGesture = false
@@ -246,15 +268,16 @@ fun EmbedPlayer(videoId: String, modifier: Modifier = Modifier, onProgress: (Flo
                 settings.allowContentAccess = false
                 webChromeClient = WebChromeClient()
                 webViewClient = object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = request.isForMainFrame
                 }
                 addJavascriptInterface(object {
+                    @JavascriptInterface fun onError(code: Int) { main.post { failed = code } }
                     @JavascriptInterface fun onState(state: Int) { if (state == 0) main.post { ended() } }
                     @JavascriptInterface fun onTime(current: Double, duration: Double) {
                         if (duration > 0) main.post { progress((current / duration).toFloat().coerceIn(0f, 1f)) }
                     }
                 }, "RR")
-                loadDataWithBaseURL("https://www.youtube.com/", embedHtml(videoId), "text/html", "utf-8", null)
+                loadDataWithBaseURL("$APP_ORIGIN/", embedHtml(videoId), "text/html", "utf-8", null)
             }
         },
         onRelease = {
@@ -264,8 +287,12 @@ fun EmbedPlayer(videoId: String, modifier: Modifier = Modifier, onProgress: (Flo
     )
 }
 
+/** YouTube only plays embeds that say who they are; for an app that is https:// plus its application id. */
+private const val APP_ORIGIN = "https://${BuildConfig.APPLICATION_ID}"
+
 private fun embedHtml(videoId: String) = """<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{position:absolute;inset:0;width:100%;height:100%}</style></head>
 <body><div id="p"></div>
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -273,8 +300,9 @@ private fun embedHtml(videoId: String) = """<!DOCTYPE html><html><head><meta cha
 var pl;
 function onYouTubeIframeAPIReady(){
   pl=new YT.Player('p',{width:'100%',height:'100%',videoId:'$videoId',
-    playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1},
-    events:{onStateChange:function(e){RR.onState(e.data)},
+    playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1,origin:'$APP_ORIGIN'},
+    events:{onError:function(e){RR.onError(e.data)},
+            onStateChange:function(e){RR.onState(e.data)},
             onReady:function(){setInterval(function(){try{RR.onTime(pl.getCurrentTime(),pl.getDuration())}catch(x){}},2000)}}});
 }
 </script></body></html>"""
