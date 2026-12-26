@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -280,7 +281,7 @@ fun ItemScreen(nav: NavHostController, id: String) {
 
 @Composable
 private fun ReadMoreBar(url: String, canRead: Boolean, nav: NavHostController, context: android.content.Context) {
-    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (canRead) Button(onClick = { nav.openReader(url) }, modifier = Modifier.weight(1f)) { Text("Read full article") }
         OutlinedButton(onClick = { openExternally(context, url) }, modifier = Modifier.weight(1f)) { Text("Open in browser") }
     }
@@ -302,7 +303,7 @@ fun SubstackItemScreen(nav: NavHostController, id: String) {
         nav = nav,
         actions = { if (item != null) StarButton(item.isSaved, { scope.launch { c.reading.toggleSaveSubstack(id) } }) },
         bottomBar = {
-            if (item != null) Row(Modifier.fillMaxWidth().padding(12.dp)) {
+            if (item != null) Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp)) {
                 OutlinedButton(onClick = { openExternally(context, item.url) }, modifier = Modifier.fillMaxWidth()) { Text("Open in browser") }
             }
         },
