@@ -23,3 +23,4 @@ import kotlinx.serialization.Serializable
 @Serializable object SourcesRoute
 @Serializable object SourcesJsonRoute
 @Serializable object LanSyncRoute
+@Serializable data class RestoreRoute(val uri: String)

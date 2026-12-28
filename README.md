@@ -25,6 +25,7 @@ No account, no ads, no tracking. Free and open source.
 - **Stay focused.** No notifications about new posts. They wait until you open the app.
 - **Find it again.** Save anything, search your whole library, and look back through your watch history.
 - **Sync over your own Wi-Fi.** Copy sources and saved items between your Android devices, and tick exactly what goes across.
+- **Keep a backup.** Save your sources and saved items as one JSON file, and restore them whenever you like.
 
 ## Yours, on your phone
 
@@ -33,6 +34,8 @@ app fetches directly from the sources you choose. Add or remove any feed, Substa
 
 Using two devices? Put them on the same Wi-Fi and open **Settings → Wi-Fi sync** on both. They connect directly and the
 transfer is encrypted. It runs only when you start it, and it never removes anything.
+
+Changing phones? **Settings → Backup** saves your sources and saved items, with their text, to a file you keep.
 
 ## Get it in a minute
 

@@ -7,7 +7,7 @@ import app.readingroom.youtube.CourseIds
 import kotlinx.serialization.Serializable
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** The rows of the "choose what to sync" lists, in the order they are shown. */
+/** The rows of the "choose what to sync" lists, in the order they are shown. The names are part of the backup file format. */
 enum class SyncGroup(val label: String, val isSource: Boolean) {
     News("News", true), Papers("Papers", true), Blogs("Blogs", true), Substack("Substack", true), Youtube("YouTube channels", true),
     SavedArticles("Articles", false), SavedSubstack("Substack posts", false), SavedVideos("Videos", false),
@@ -91,7 +91,7 @@ data class Offer(
         )
     }
 
-    /** Drops anything malformed. Everything from the network goes through this before it is shown or stored. */
+    /** Drops anything malformed. Everything from the network or a file goes through this before it is shown or stored. */
     fun cleaned(now: Long = System.currentTimeMillis()): Offer {
         fun feeds(list: List<Feed>) = list
             .filter { it.name.isNotBlank() && it.name.length <= MAX_TITLE && it.url.length <= MAX_URL && it.url.toHttpUrlOrNull() != null }
@@ -111,13 +111,13 @@ data class Offer(
     private fun SharedItem.cleaned(now: Long): SharedItem? {
         val usable = when (group) {
             SyncGroup.SavedArticles -> category in MODULE_TYPES
-            SyncGroup.SavedSubstack -> !body.isNullOrBlank()
+            SyncGroup.SavedSubstack -> true
             SyncGroup.SavedVideos -> CourseIds.validVideoId(id) && category.isNotBlank()
             else -> false
         }
-        val webUrl = url.isEmpty() || url.toHttpUrlOrNull() != null
-        if (!usable || !webUrl || id.isBlank() || id.length > MAX_URL || url.length > MAX_URL) return null
+        if (!usable || id.isBlank() || id.length > MAX_URL) return null
         return copy(
+            url = url.takeIf { it.length <= MAX_URL && it.toHttpUrlOrNull() != null }.orEmpty(), // still worth keeping for its text
             title = title.take(MAX_TITLE).ifBlank { "Untitled" }, source = source.take(MAX_TITLE), category = category.take(MAX_TITLE),
             publishedAt = publishedAt.coerceIn(0, now), thumbnail = thumbnail?.takeIf { it.startsWith("https://") && it.length <= MAX_URL },
         )

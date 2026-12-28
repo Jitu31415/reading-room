@@ -49,6 +49,7 @@ import app.readingroom.ui.screens.LanSyncScreen
 import app.readingroom.ui.screens.PlayScreen
 import app.readingroom.ui.screens.PlaylistScreen
 import app.readingroom.ui.screens.ReaderScreen
+import app.readingroom.ui.screens.RestoreScreen
 import app.readingroom.ui.screens.SavedScreen
 import app.readingroom.ui.screens.SearchScreen
 import app.readingroom.ui.screens.SettingsScreen
@@ -124,6 +125,7 @@ fun AppNav() {
                 composable<SourcesRoute> { SourcesScreen(nav) }
                 composable<SourcesJsonRoute> { SourcesJsonScreen(nav) }
                 composable<LanSyncRoute> { LanSyncScreen(nav) }
+                composable<RestoreRoute> { RestoreScreen(nav, it.toRoute<RestoreRoute>().uri) }
             }
         }
     }

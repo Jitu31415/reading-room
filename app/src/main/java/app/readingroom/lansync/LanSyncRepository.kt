@@ -15,10 +15,9 @@ import kotlinx.coroutines.withContext
 /** Reads what this device could share and stores what was accepted from another one. Only ever adds. */
 class LanSyncRepository(private val db: AppDatabase, private val sources: SourcesRepository, private val prefs: AppPrefs) {
 
-    /** Everything on this device that can be shared, without article text. The Substack cookie is not part of it. */
-    suspend fun everything(): Offer = withContext(Dispatchers.IO) {
+    /** Everything on this device that can be shared or backed up, without article text. The Substack cookie is not part of it. */
+    suspend fun everything(limit: Int = Exchange.MAX_ITEMS): Offer = withContext(Dispatchers.IO) {
         val src = sources.current
-        val limit = Exchange.MAX_ITEMS
         Offer(
             sources = src.copy(readerHosts = emptyList()),
             channelNames = prefs.channelNames.filterKeys { id -> src.youtube.values.any { id in it } },

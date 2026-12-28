@@ -3,6 +3,7 @@ package app.readingroom
 import app.readingroom.data.sources.Feed
 import app.readingroom.data.sources.Sources
 import app.readingroom.data.sources.SourcesJson
+import app.readingroom.lansync.Backup
 import app.readingroom.lansync.Exchange
 import app.readingroom.lansync.LanSync
 import app.readingroom.lansync.LanSyncException
@@ -18,6 +19,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -96,8 +99,9 @@ class LanSyncTest {
             ),
         ).cleaned(now = 100)
         assertEquals(Sources(youtube = mapOf("x" to listOf(ch1)), substack = listOf("ok"), news = listOf(Feed("G", "https://g.example"))), dirty.sources)
-        assertEquals(listOf("1", "abcdefghijk"), dirty.saved.map { it.id })
-        assertEquals(100L to null, dirty.saved[1].publishedAt to dirty.saved[1].thumbnail)
+        assertEquals(listOf("1", "2", "s", "abcdefghijk"), dirty.saved.map { it.id })
+        assertEquals("", dirty.saved[1].url) // the text is kept, the bad link is not
+        assertEquals(100L to null, dirty.saved[3].publishedAt to dirty.saved[3].thumbnail)
     }
 
     @Test fun onlyLocalAddressesAreAccepted() {
@@ -107,6 +111,41 @@ class LanSyncTest {
         assertTrue(LanSync.isLocal(InetAddress.getByName("fe80::1")))
         assertTrue(LanSync.isLocal(InetAddress.getByName("fd12::1")))
         assertFalse(LanSync.isLocal(InetAddress.getByName("2001:db8::1")))
+    }
+
+    // ---- backup file ---------------------------------------------------------------------------
+
+    private fun backup(offer: Offer, load: suspend (SharedItem) -> SharedItem? = { it }): String =
+        ByteArrayOutputStream().also { runBlocking { Backup.write(it, offer, "2026-12-28", load) } }.toString("UTF-8")
+
+    private fun restore(text: String) = Backup.read(text.byteInputStream())
+
+    @Test fun backupComesBackTheSame() {
+        val offer = shared.copy(
+            saved = shared.saved + SharedItem(SyncGroup.SavedSubstack, "p", "\"পড়া\" \u2028 \\ </script>", "a", 7, "https://a.example/p", body = "") +
+                SharedItem(SyncGroup.SavedVideos, "abcdefghijk", "v", "c", 9, category = "math", thumbnail = "https://i.example/a.jpg"),
+        )
+        assertEquals(offer, restore(backup(offer)))
+        assertEquals(Offer(), restore(backup(Offer())))
+    }
+
+    @Test fun anItemDeletedWhileSavingLeavesAValidFile() {
+        assertEquals(listOf("2"), restore(backup(shared) { if (it.id == "1") null else it }).saved.map { it.id })
+    }
+
+    @Test fun backupSourcesAreAUsableSourcesFile() {
+        val sources = Json.parseToJsonElement(backup(shared)).jsonObject["sources"].toString()
+        assertNull(SourcesJson.validate(sources))
+        assertEquals(shared.sources, SourcesJson.parse(sources))
+    }
+
+    @Test fun otherFilesAreRefused() {
+        val good = backup(shared)
+        for (bad in listOf("", "hello", "[]", "{}", "\u0000\u0001PK", good.dropLast(20), good.replace("reading-room-backup", "other"), """{"news":[]}""")) {
+            assertTrue(bad.take(30), runCatching { restore(bad) }.exceptionOrNull() is LanSyncException)
+        }
+        assertTrue(runCatching { restore(good.replace("\"version\": 1", "\"version\": 2")) }.exceptionOrNull()!!.message!!.contains("newer"))
+        assertEquals(shared, restore(good.replace("\"version\": 1", "\"version\": 1, \"added later\": {\"x\": 1}")))
     }
 
     // ---- the connection ------------------------------------------------------------------------

@@ -98,6 +98,9 @@ Settings → Wi-Fi sync copies sources and saved items between two devices on th
   sanitised again before it is stored.
 - It only ever adds. Un-saving an item or removing a source on one device does not carry over. The Substack cookie,
   `reader_hosts`, read marks, history and courses are not part of it.
+- **Backup** (`Backup.kt`, Settings → Backup) is the same `Offer` written to a JSON file, including article text, through
+  Android's file picker. Restore goes through the same checks and tick list. The file has a `version`; old files must stay
+  readable, so only add optional fields, and do not rename `SyncGroup` entries.
 - To try it without a second phone, install the app twice on one emulator with different `applicationIdSuffix` values.
 
 ## Deliberate differences from the web app
@@ -142,11 +145,11 @@ app/src/main/java/app/readingroom/
   youtube/   NewPipe wrapper, educational filter, search cache, courses
   reader/    allowlist, hardened fetch, article extraction, reader HTML
   player/    Media3 player, MediaSession service
-  lansync/   Wi-Fi sync between two devices
+  lansync/   Wi-Fi sync between two devices, backup file
   update/    in-app updates from GitHub releases, NewPipeExtractor version check
   ui/        theme, navigation, components, screens
 docs/          the website (GitHub Pages)
-app/src/test/  JVM unit tests (filter, course ids, dates, feed parser, sanitizer, reader security, sources, Wi-Fi sync)
+app/src/test/  JVM unit tests (filter, course ids, dates, feed parser, sanitizer, reader security, sources, Wi-Fi sync, backup)
 ```
 
 ## Not done

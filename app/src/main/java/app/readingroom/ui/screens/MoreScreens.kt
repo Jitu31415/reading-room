@@ -283,6 +283,8 @@ fun SettingsScreen(nav: NavHostController) {
                 OutlinedButton(onClick = { nav.navigate(app.readingroom.ui.LanSyncRoute) }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { Text("Sync with another device") }
             }
 
+            Group("Backup") { BackupSettings(nav) }
+
             Group("Substack account") {
                 Text(
                     if (hasCookie) "A cookie is saved: full text is fetched for paywalled posts you can read." else "No cookie: paywalled posts show only the free preview.",

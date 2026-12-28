@@ -141,7 +141,7 @@ fun LanSyncScreen(nav: NavHostController) {
     }
 }
 
-private fun summary(added: Offer): String {
+internal fun summary(added: Offer): String {
     val (sources, saved) = added.choices().partition { it.group.isSource }.let { (a, b) -> a.size to b.size }
     val parts = listOfNotNull(
         if (sources > 0) "$sources ${if (sources == 1) "source" else "sources"}" else null,
@@ -152,7 +152,7 @@ private fun summary(added: Offer): String {
 
 /** A list of [offer] with tick boxes, everything ticked to begin with. [onChosen] returns an error message or null. */
 @Composable
-private fun ChooseStep(
+internal fun ChooseStep(
     nav: NavHostController, title: String, offer: Offer, intro: String, empty: String,
     button: (Int) -> String, allowNone: Boolean, onChosen: suspend (Offer) -> String?,
 ) {
@@ -284,8 +284,8 @@ private fun CompareStep(nav: NavHostController, state: LanState.Compare, onAnswe
 }
 
 @Composable
-private fun Message(nav: NavHostController, content: @Composable () -> Unit) {
-    DetailScaffold(title = "Wi-Fi sync", nav = nav) { padding ->
+internal fun Message(nav: NavHostController, title: String = "Wi-Fi sync", content: @Composable () -> Unit) {
+    DetailScaffold(title = title, nav = nav) { padding ->
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
