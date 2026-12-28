@@ -65,6 +65,7 @@ import app.readingroom.ui.components.ErrorNote
 import app.readingroom.ui.components.Pills
 import app.readingroom.ui.components.RssCard
 import app.readingroom.ui.components.SectionTitle
+import app.readingroom.ui.components.ShareButton
 import app.readingroom.ui.components.SubstackCard
 import app.readingroom.ui.components.UpdateSettings
 import app.readingroom.ui.components.VideoCard
@@ -176,6 +177,7 @@ fun ReaderScreen(nav: NavHostController, url: String, startFull: Boolean) {
         actions = {
             TextButton(onClick = { full = !full }) { Text(if (full) "Article view" else "Full page") }
             TextButton(onClick = { openExternally(context, url) }) { Text("Browser") }
+            ShareButton((result as? ReaderResult.Ok)?.article?.title.orEmpty(), url)
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

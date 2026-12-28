@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.readingroom.data.db.RssRow
@@ -50,6 +52,12 @@ fun StarButton(saved: Boolean, onClick: () -> Unit, modifier: Modifier = Modifie
             tint = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         )
     }
+}
+
+@Composable
+fun ShareButton(title: String, url: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    IconButton(onClick = { shareLink(context, title, url) }, modifier = modifier) { Icon(Icons.Filled.Share, "Share") }
 }
 
 /** Horizontal tab-like chips (the web app's pill rows). [options] are (value, label). */

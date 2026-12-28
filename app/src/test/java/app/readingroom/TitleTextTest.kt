@@ -1,6 +1,7 @@
 package app.readingroom
 
 import app.readingroom.ingest.FeedParser
+import app.readingroom.util.TextUtil
 import app.readingroom.util.TitleText
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -28,6 +29,12 @@ class TitleTextTest {
     @Test fun cleaningTwiceChangesNothing() {
         val once = TitleText.clean("CO<sub>2</sub> &amp; <em>k</em>")
         check(once, once)
+    }
+
+    @Test fun sharedText() {
+        assertEquals("A title\nhttps://e.org/1", TextUtil.shareText(" A\n title ", "https://e.org/1"))
+        assertEquals("https://e.org/1", TextUtil.shareText("", "https://e.org/1"))
+        assertEquals("https://e.org/1", TextUtil.shareText("https://e.org/1", "https://e.org/1"))
     }
 
     @Test fun feedTitles() {

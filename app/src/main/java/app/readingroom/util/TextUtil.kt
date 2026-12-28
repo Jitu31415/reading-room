@@ -13,6 +13,10 @@ object TextUtil {
         return (if (space > maxChars / 2) cut.substring(0, space) else cut).trimEnd(',', ';', ':', '.', ' ') + "…"
     }
 
+    /** What the share sheet sends: the title on its own line, then the link. Just the link when there is no title. */
+    fun shareText(title: String, url: String): String =
+        listOf(title.replace(Regex("\\s+"), " ").trim(), url.trim()).filter { it.isNotEmpty() }.distinct().joinToString("\n")
+
     /** Escapes LIKE wildcards; pair with `ESCAPE '\'` in the SQL. */
     fun likeEscape(s: String): String = s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 

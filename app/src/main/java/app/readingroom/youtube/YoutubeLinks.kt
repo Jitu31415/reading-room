@@ -31,6 +31,8 @@ object YoutubeLinks {
 
     fun watchUrl(id: String) = "https://www.youtube.com/watch?v=$id"
 
+    fun playlistUrl(id: String) = "https://www.youtube.com/playlist?list=$id"
+
     /** What a YouTube embed is replaced with in article HTML: a paragraph holding a plain link. */
     fun linkParagraph(id: String): Element = Element("p").apply { appendElement("a").attr("href", watchUrl(id)).text("▶ Watch video") }
 }

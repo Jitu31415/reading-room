@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import app.readingroom.reader.ArticleHtml
 import app.readingroom.reader.ReaderHosts
+import app.readingroom.util.TextUtil
 import app.readingroom.youtube.YoutubeLinks
 import java.io.ByteArrayInputStream
 
@@ -102,4 +103,11 @@ fun openExternally(context: android.content.Context, url: String) {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
     }
+}
+
+/** Opens Android's share sheet with the title and link. The user picks the app; nothing is sent by Reading Room itself. */
+fun shareLink(context: android.content.Context, title: String, url: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, TextUtil.shareText(title, url))
+    if (title.isNotBlank()) send.putExtra(Intent.EXTRA_SUBJECT, title)
+    context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

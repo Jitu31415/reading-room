@@ -57,6 +57,7 @@ import app.readingroom.ui.components.LoadMore
 import app.readingroom.ui.components.Pills
 import app.readingroom.ui.components.ProgressBar
 import app.readingroom.ui.components.SectionTitle
+import app.readingroom.ui.components.ShareButton
 import app.readingroom.ui.components.VideoCard
 import app.readingroom.ui.components.VideoListItem
 import app.readingroom.ui.components.VideoPlayer
@@ -67,6 +68,7 @@ import app.readingroom.youtube.CourseException
 import app.readingroom.youtube.CourseIds
 import app.readingroom.youtube.PlaylistData
 import app.readingroom.youtube.SearchResult
+import app.readingroom.youtube.YoutubeLinks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -188,7 +190,7 @@ fun PlayScreen(nav: NavHostController, id: String, title: String) {
     }
     val suggestions by remember(id) { c.reading.suggestions(id) }.collectAsState(emptyList())
 
-    DetailScaffold(title = "Video", nav = nav) { padding ->
+    DetailScaffold(title = "Video", nav = nav, actions = { ShareButton(title, YoutubeLinks.watchUrl(id)) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             VideoPlayer(id, title)
             LazyColumn(Modifier.fillMaxSize()) {
@@ -230,7 +232,7 @@ fun PlaylistScreen(nav: NavHostController, id: String) {
         }
     }
 
-    DetailScaffold(title = data?.title ?: "Playlist", nav = nav) { padding ->
+    DetailScaffold(title = data?.title ?: "Playlist", nav = nav, actions = { ShareButton(data?.title.orEmpty(), YoutubeLinks.playlistUrl(id)) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             val d = data
             when {
@@ -359,6 +361,7 @@ fun CourseScreen(nav: NavHostController, pid: String, startVideo: String) {
     DetailScaffold(
         title = course?.title ?: "Course", nav = nav,
         actions = {
+            ShareButton(course?.title.orEmpty(), YoutubeLinks.playlistUrl(pid))
             IconButton(enabled = !refreshing, onClick = {
                 refreshing = true; error = null
                 scope.launch {

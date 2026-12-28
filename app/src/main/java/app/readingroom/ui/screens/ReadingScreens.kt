@@ -55,6 +55,7 @@ import app.readingroom.ui.components.LoadMore
 import app.readingroom.ui.components.Pills
 import app.readingroom.ui.components.RssCard
 import app.readingroom.ui.components.SectionTitle
+import app.readingroom.ui.components.ShareButton
 import app.readingroom.ui.components.StarButton
 import app.readingroom.ui.components.SubstackCard
 import app.readingroom.ui.components.UpdateBanner
@@ -257,7 +258,12 @@ fun ItemScreen(nav: NavHostController, id: String) {
     DetailScaffold(
         title = item?.sourceName ?: "",
         nav = nav,
-        actions = { if (item != null) StarButton(item.isSaved, { scope.launch { c.reading.toggleSaveRss(id) } }) },
+        actions = {
+            if (item != null) {
+                ShareButton(item.title, item.url)
+                StarButton(item.isSaved, { scope.launch { c.reading.toggleSaveRss(id) } })
+            }
+        },
         bottomBar = {
             if (item != null) ReadMoreBar(item.url, c.reader.canOpen(item.url) != null, nav, context)
         },
@@ -301,7 +307,12 @@ fun SubstackItemScreen(nav: NavHostController, id: String) {
     DetailScaffold(
         title = item?.author ?: "",
         nav = nav,
-        actions = { if (item != null) StarButton(item.isSaved, { scope.launch { c.reading.toggleSaveSubstack(id) } }) },
+        actions = {
+            if (item != null) {
+                ShareButton(item.title, item.url)
+                StarButton(item.isSaved, { scope.launch { c.reading.toggleSaveSubstack(id) } })
+            }
+        },
         bottomBar = {
             if (item != null) Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp)) {
                 OutlinedButton(onClick = { openExternally(context, item.url) }, modifier = Modifier.fillMaxWidth()) { Text("Open in browser") }
