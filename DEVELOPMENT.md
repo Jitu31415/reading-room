@@ -83,6 +83,23 @@ Streams are read in 1 MB range requests (`player/ChunkedDataSource.kt`), because
 The embed identifies itself with the app's own origin, which YouTube requires.
 The embed WebView is the only one in the app with JavaScript enabled and it refuses all navigation.
 
+## Wi-Fi sync
+
+Settings → Wi-Fi sync copies sources and saved items between two devices on the same network, with no server
+(`lansync/`). Both devices do the same steps: tick what to share, find the other one, compare a number, tick what to add.
+
+- `LanSync.kt` announces the device and lists others (DNS-SD, `_readingroom._tcp`), and listens on port 47321, or any free
+  port if that is taken. It runs only while the screen is open, and refuses addresses outside home-network ranges.
+- `SecureLink.kt` is the encryption: throwaway P-256 keys, a 6-digit number both people compare (with a commitment, as in
+  Bluetooth pairing, so someone in between cannot force a match), then AES-256-GCM.
+- `Exchange.kt` is the conversation. Nothing is sent before both sides confirm the number. If the messages change in a way
+  older versions cannot read, change `MAGIC` in `SecureLink.kt`.
+- `Offer.kt` holds choosing, comparing and merging, with no Android in it. Incoming data is checked there and its HTML is
+  sanitised again before it is stored.
+- It only ever adds. Un-saving an item or removing a source on one device does not carry over. The Substack cookie,
+  `reader_hosts`, read marks, history and courses are not part of it.
+- To try it without a second phone, install the app twice on one emulator with different `applicationIdSuffix` values.
+
 ## Deliberate differences from the web app
 
 - Epoch-millisecond dates, no `device_id`, no `system_state` table (prefs hold that state).
@@ -125,10 +142,11 @@ app/src/main/java/app/readingroom/
   youtube/   NewPipe wrapper, educational filter, search cache, courses
   reader/    allowlist, hardened fetch, article extraction, reader HTML
   player/    Media3 player, MediaSession service
+  lansync/   Wi-Fi sync between two devices
   update/    in-app updates from GitHub releases, NewPipeExtractor version check
   ui/        theme, navigation, components, screens
 docs/          the website (GitHub Pages)
-app/src/test/  JVM unit tests (filter, course ids, dates, feed parser, sanitizer, reader security, sources)
+app/src/test/  JVM unit tests (filter, course ids, dates, feed parser, sanitizer, reader security, sources, Wi-Fi sync)
 ```
 
 ## Not done

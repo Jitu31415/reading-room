@@ -14,7 +14,7 @@ import java.io.IOException
  * NewPipeExtractor instead (see youtube/NewPipeClient.kt).
  */
 object YoutubeFeedIngest {
-    class Result(val videos: List<YoutubeVideo>, val shortIds: List<String>)
+    class Result(val videos: List<YoutubeVideo>, val shortIds: List<String>, val channelName: String?)
 
     /**
      * Only entries whose id is not in [known] (everything in youtube_items or youtube_skip), so the
@@ -26,7 +26,8 @@ object YoutubeFeedIngest {
         val doc = Jsoup.parse(ByteArrayInputStream(fetched.body), null, fetched.finalUrl, Parser.xmlParser())
         val feed = doc.children().firstOrNull()?.takeIf { it.normalName() == "feed" }
             ?: throw IOException("not a YouTube channel feed")
-        val channelName = FeedParser.kid(feed, "title")?.text()?.trim().orEmpty().ifEmpty { "Unknown channel" }
+        val title = FeedParser.kid(feed, "title")?.text()?.trim().orEmpty().ifEmpty { null }
+        val channelName = title ?: "Unknown channel"
 
         val videos = ArrayList<YoutubeVideo>()
         val shorts = ArrayList<String>()
@@ -46,7 +47,7 @@ object YoutubeFeedIngest {
                 thumbnailUrl = thumb.ifEmpty { null },
             )
         }
-        return Result(videos, shorts)
+        return Result(videos, shorts, title)
     }
 
     /**

@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
 
 /** Result of the last "is there a newer NewPipeExtractor?" check. [latest] is empty until a check succeeds. */
 data class ExtractorStatus(val bundled: String, val latest: String, val checkedAt: Long, val error: String) {
@@ -164,6 +165,17 @@ class AppPrefs(context: Context) {
         get() = sp.getString(K_DYN_HOSTS, "") ?: ""
         set(v) = sp.edit().putString(K_DYN_HOSTS, v).apply()
 
+    /** YouTube channel id -> name, learned during sync. The sources list holds ids only. */
+    val channelNames: Map<String, String>
+        get() = runCatching { JSONObject(sp.getString(K_CHANNELS, "{}") ?: "{}").let { o -> o.keys().asSequence().associateWith(o::getString) } }.getOrDefault(emptyMap())
+
+    @Synchronized
+    fun addChannelNames(names: Map<String, String>) {
+        val known = channelNames
+        val all = known + names
+        if (all != known) sp.edit().putString(K_CHANNELS, JSONObject(all).toString()).apply()
+    }
+
     companion object {
         const val MIN_FONT = 14
         const val MAX_FONT = 28
@@ -185,6 +197,7 @@ class AppPrefs(context: Context) {
         private const val K_EX_LATEST = "extractor_latest"
         private const val K_EX_AT = "extractor_checked_at"
         private const val K_COOKIE = "substack_cookie"
+        private const val K_CHANNELS = "youtube_channel_names"
         private const val K_DYN_HOSTS = "reader_hosts_dynamic"
     }
 }

@@ -22,3 +22,4 @@ import kotlinx.serialization.Serializable
 @Serializable object SettingsRoute
 @Serializable object SourcesRoute
 @Serializable object SourcesJsonRoute
+@Serializable object LanSyncRoute

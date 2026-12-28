@@ -24,11 +24,15 @@ No account, no ads, no tracking. Free and open source.
 - **Turn playlists into courses.** Add a YouTube playlist, work through its lessons, and see how far you've come.
 - **Stay focused.** No notifications about new posts. They wait until you open the app.
 - **Find it again.** Save anything, search your whole library, and look back through your watch history.
+- **Sync over your own Wi-Fi.** Copy sources and saved items between your Android devices, and tick exactly what goes across.
 
 ## Yours, on your phone
 
 There's no sign-up and no Reading Room server. Your library, saved items and progress are stored on your phone, and the
 app fetches directly from the sources you choose. Add or remove any feed, Substack or YouTube channel in Settings.
+
+Using two devices? Put them on the same Wi-Fi and open **Settings → Wi-Fi sync** on both. They connect directly and the
+transfer is encrypted. It runs only when you start it, and it never removes anything.
 
 ## Get it in a minute
 

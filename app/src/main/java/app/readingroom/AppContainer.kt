@@ -31,6 +31,7 @@ class AppContainer(val context: Context) {
     val reader by lazy { ReaderService(allowlist, prefs) }
     val ingest by lazy { IngestRunner(db, sources, prefs, allowlist) }
     val extractorUpdates by lazy { app.readingroom.update.ExtractorUpdateChecker(prefs) }
+    val lanSync by lazy { app.readingroom.lansync.LanSyncRepository(db, sources, prefs) }
     val playback by lazy { PlaybackManager(context, newPipe, prefs) }
     val updater by lazy { app.readingroom.update.AppUpdater(context, prefs, isPlaying = { playback.playing }) }
 }

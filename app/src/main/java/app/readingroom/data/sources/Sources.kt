@@ -41,8 +41,8 @@ object SourcesJson {
         prettyPrintIndent = "  "
     }
 
-    private val CHANNEL_ID = Regex("^UC[A-Za-z0-9_-]{22}$")
-    private val SUBSTACK_SLUG = Regex("^[A-Za-z0-9.-]+$")
+    internal val CHANNEL_ID = Regex("^UC[A-Za-z0-9_-]{22}$")
+    internal val SUBSTACK_SLUG = Regex("^[A-Za-z0-9.-]+$")
 
     /** "https://x.substack.com/p/..", "x.substack.com" or "x" -> "x"; any other domain stays a domain (custom-domain publication). */
     fun normalizeSubstack(input: String): String {

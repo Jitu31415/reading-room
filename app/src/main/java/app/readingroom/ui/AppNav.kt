@@ -45,6 +45,7 @@ import app.readingroom.ui.screens.FeedScreen
 import app.readingroom.ui.screens.HistoryScreen
 import app.readingroom.ui.screens.HubScreen
 import app.readingroom.ui.screens.ItemScreen
+import app.readingroom.ui.screens.LanSyncScreen
 import app.readingroom.ui.screens.PlayScreen
 import app.readingroom.ui.screens.PlaylistScreen
 import app.readingroom.ui.screens.ReaderScreen
@@ -122,6 +123,7 @@ fun AppNav() {
                 composable<SettingsRoute> { SettingsScreen(nav) }
                 composable<SourcesRoute> { SourcesScreen(nav) }
                 composable<SourcesJsonRoute> { SourcesJsonScreen(nav) }
+                composable<LanSyncRoute> { LanSyncScreen(nav) }
             }
         }
     }

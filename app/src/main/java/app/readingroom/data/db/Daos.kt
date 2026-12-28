@@ -81,6 +81,15 @@ interface RssDao {
     @Query("UPDATE rss_items SET is_saved = 1 - is_saved WHERE item_id = :id")
     suspend fun toggleSave(id: String)
 
+    @Query("SELECT * FROM rss_items WHERE item_id = :id")
+    suspend fun get(id: String): RssItem?
+
+    @Query("SELECT item_id FROM rss_items WHERE is_saved = 1")
+    suspend fun savedIds(): List<String>
+
+    @Query("UPDATE rss_items SET is_saved = 1 WHERE item_id = :id")
+    suspend fun markSaved(id: String)
+
     @Query("DELETE FROM rss_items WHERE module_type = :type AND published_at < :cutoff AND is_saved = 0")
     suspend fun prune(type: String, cutoff: Long): Int
 }
@@ -116,6 +125,15 @@ interface SubstackDao {
 
     @Query("UPDATE substack_items SET is_saved = 1 - is_saved WHERE article_id = :id")
     suspend fun toggleSave(id: String)
+
+    @Query("SELECT * FROM substack_items WHERE article_id = :id")
+    suspend fun get(id: String): SubstackArticle?
+
+    @Query("SELECT article_id FROM substack_items WHERE is_saved = 1")
+    suspend fun savedIds(): List<String>
+
+    @Query("UPDATE substack_items SET is_saved = 1 WHERE article_id = :id")
+    suspend fun markSaved(id: String)
 
     @Query("DELETE FROM substack_items WHERE published_at < :cutoff AND is_saved = 0")
     suspend fun prune(cutoff: Long): Int
@@ -163,6 +181,9 @@ interface YoutubeDao {
 
     @Query("UPDATE youtube_items SET is_saved = 1 - is_saved WHERE video_id = :id")
     suspend fun toggleSave(id: String)
+
+    @Query("SELECT * FROM youtube_items WHERE video_id = :id")
+    suspend fun get(id: String): YoutubeVideo?
 
     @Query("UPDATE youtube_items SET is_saved = 1 WHERE video_id = :id")
     suspend fun markSaved(id: String)

@@ -126,6 +126,10 @@ class IngestRunner(
             }
         }
 
+        prefs.addChannelNames(
+            fetched.mapNotNull { (job, payload, _) -> (payload as? YtPayload)?.result?.channelName?.let { (job as YtJob).channelId to it } }.toMap(),
+        )
+
         val now = System.currentTimeMillis()
         summary.pruned = prune(now)
         db.workerLog().add(WorkerLog(runAt = now, status = if (summary.errors.isEmpty()) "ok" else "partial", detail = summary.toString()))

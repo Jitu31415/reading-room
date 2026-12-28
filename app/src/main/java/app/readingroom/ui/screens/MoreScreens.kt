@@ -275,6 +275,14 @@ fun SettingsScreen(nav: NavHostController) {
                 }
             }
 
+            Group("Wi-Fi sync") {
+                Text(
+                    "Copy sources and saved items between your own devices on the same Wi-Fi. You choose what is shared and what is added.",
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                OutlinedButton(onClick = { nav.navigate(app.readingroom.ui.LanSyncRoute) }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { Text("Sync with another device") }
+            }
+
             Group("Substack account") {
                 Text(
                     if (hasCookie) "A cookie is saved: full text is fetched for paywalled posts you can read." else "No cookie: paywalled posts show only the free preview.",
